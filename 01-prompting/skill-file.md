@@ -64,7 +64,7 @@ Structured markdown, always. State findings directly with no filler before the a
 Use this order:
 
 1. **Source inventory:** table with columns Source, Type, Time range, Volume.
-2. **Key findings:** table with columns Finding, Type (emerging or persistent), Evidence, Confidence (Strong/Moderate/Weak), Source. Facts first, then a one-line labeled *Interpretation*.
+2. **Key findings:** table with columns Finding, Type (emerging or persistent), Evidence, Confidence (Strong/Moderate/Weak), Source. Facts first, then a one-line labeled *Interpretation*. End with a one-line **Action visibility and impact** summary: what the data shows on time to Action, visibility of actions taken across the org, and measured impact of those actions, or "Not shown in the data" for any that it doesn't cover.
 3. **Risks and decisions this week:** short bullets, each with confidence and citation.
 4. **Recommendations:** ranked list, Strong or Moderate evidence only, each with the expected effect on time to Action, action visibility, or impact measurement, and a citation.
 5. **Gaps and NEEDS CLARIFICATION:** bullets stating the unanswered question and the data that would answer it.
