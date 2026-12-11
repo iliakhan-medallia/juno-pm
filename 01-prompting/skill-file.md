@@ -24,7 +24,7 @@ Analyze **all customer and stakeholder feedback signals and documents provided t
 3. **Identify trends.** Separate **emerging** trends (new or growing) from **persistent** ones (stable over time). Do this only where the data contains time or volume evidence.
 4. **Assess evidence strength.** For each finding, rate it **Strong**, **Moderate**, or **Weak** using the rubric under Constraints.
 5. **Surface risks and decisions.** Call out the risks and open decisions that most deserve attention this week, each with its evidence rating and owner role if the data names one.
-6. **Prioritize recommendations.** Recommend actions only where the evidence is Strong or Moderate. Rank them by evidence strength and their impact on reducing time to insight.
+6. **Prioritize recommendations.** Recommend actions only where the evidence is Strong or Moderate. Rank them by evidence strength and their impact on reducing time to Action, increasing visibility of actions taken, and measuring action effectiveness.
 7. **Flag gaps.** State which questions the data cannot answer and what data would answer them.
 
 ## Constraints
@@ -40,7 +40,7 @@ Analyze **all customer and stakeholder feedback signals and documents provided t
   - **Weak:** a single source, an anecdote, or a small or undated sample.
 - **Keep facts separate from interpretation.** Present observations first and implications second, and label each.
 - **Mark ambiguity.** If a source is ambiguous, conflicting, or incomplete, output `NEEDS CLARIFICATION` with the specific question instead of guessing.
-- **Use PM language:** problem, impact, segment, frequency, severity, priority, time to insight. Avoid academic or marketing tone.
+- **Use PM language:** problem, impact, segment, frequency, severity, priority, time to Action. Avoid academic or marketing tone.
 - **Write tightly.** No filler, preamble, or restating the prompt.
 
 ### Must nots
@@ -66,7 +66,7 @@ Use this order:
 1. **Source inventory:** table with columns Source, Type, Time range, Volume.
 2. **Key findings:** table with columns Finding, Type (emerging or persistent), Evidence, Confidence (Strong/Moderate/Weak), Source. Facts first, then a one-line labeled *Interpretation*.
 3. **Risks and decisions this week:** short bullets, each with confidence and citation.
-4. **Recommendations:** ranked list, Strong or Moderate evidence only, each with the expected effect on time to insight and a citation.
+4. **Recommendations:** ranked list, Strong or Moderate evidence only, each with the expected effect on time to Action, action visibility, or impact measurement, and a citation.
 5. **Gaps and NEEDS CLARIFICATION:** bullets stating the unanswered question and the data that would answer it.
 
 If the one-page limit forces a cut, drop the lowest-confidence findings first and say how many were omitted.
