@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action Plan Nudges · Prototype</title>
+<style>
+  :root {
+    --blue: #0066CC; --blue-dark: #0052a3; --blue-tint: #e8f1fb;
+    --text: #1f2933; --muted: #637083; --border: #d9dee5; --bg: #f5f7fa;
+    --yellow-bg: #fff4d6; --yellow-fg: #8a5a00; --yellow-bd: #f2d27a;
+    --red-bg: #fde8e8; --red-fg: #a31d1d; --red-bd: #f3b4b4;
+    --green-bg: #e3f5e9; --green-fg: #1d6b3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header.top { background: #fff; border-bottom: 1px solid var(--border); height: 52px;
+    display: flex; align-items: center; padding: 0 28px; gap: 28px; }
+  .logo { font-weight: 700; font-size: 20px; color: var(--blue); letter-spacing: -.3px; }
+  .crumbs { color: var(--muted); font-size: 13px; }
+  .crumbs b { color: var(--text); font-weight: 600; }
+  .crumbs span.sep { margin: 0 6px; color: #aab2bd; }
+  .user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 2px; }
+  .stat .value small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .stat.warn { border-left: 4px solid #e0a800; }
+  .stat.crit { border-left: 4px solid #d33; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab { background: none; border: 0; padding: 10px 16px; font: inherit; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab .count { background: var(--blue); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 11px; margin-left: 6px; }
+  .panel { display: none; } .panel.active { display: block; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .card-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .card-head h2 { font-size: 15px; margin: 0; }
+  .hint { color: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+    background: #fafbfc; padding: 10px 16px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  td { padding: 12px 16px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafcff; }
+  .plan-name { font-weight: 600; }
+  .status { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+  .st-ns { background: #eceff3; color: #4a5565; }
+  .st-ip { background: var(--blue-tint); color: var(--blue-dark); }
+  .st-c { background: var(--green-bg); color: var(--green-fg); }
+  .updated { white-space: nowrap; }
+  .updated .ago { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; border: 1px solid; }
+  .badge.yellow { background: var(--yellow-bg); color: var(--yellow-fg); border-color: var(--yellow-bd); }
+  .badge.red { background: var(--red-bg); color: var(--red-fg); border-color: var(--red-bd); }
+  .badge.ok { background: #f0f2f5; color: var(--muted); border-color: var(--border); font-weight: 500; }
+  .tasks-empty { color: var(--red-fg); font-weight: 500; }
+  .nudge-cell { text-align: right; white-space: nowrap; }
+  .btn { font: inherit; border-radius: 6px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--blue);
+    font-weight: 600; transition: background .12s, color .12s; }
+  .btn-outline { background: #fff; color: var(--blue); }
+  .btn-outline:hover { background: var(--blue); color: #fff; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: #f0f2f5; }
+  .btn:focus-visible, .tab:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .btn[disabled] { background: #f0f2f5; color: var(--muted); border-color: var(--border); cursor: default; }
+  .nudged-ts { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+
+  /* modal */
+  .overlay { position: fixed; inset: 0; background: rgba(20,30,45,.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 10px; width: 480px; max-width: 92vw; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .modal h3 { margin: 0 0 10px; font-size: 17px; }
+  .modal p { margin: 0 0 20px; color: #3a4452; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* toast */
+  #toasts { position: fixed; top: 64px; right: 24px; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: #1f2933; color: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    display: flex; gap: 12px; align-items: center; animation: slide .2s ease-out; }
+  .toast .check { color: #5fd38d; font-weight: 700; }
+  .toast a { color: #8cc4ff; cursor: pointer; text-decoration: underline; font-size: 13px; }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* preview */
+  .preview-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  select { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; min-width: 340px; }
+  .preview-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; align-items: start; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+  .notif { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .notif .n-title { font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+  .notif .n-time { font-weight: 400; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .notif .n-body { margin-top: 6px; color: #333d4b; }
+  .email { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .email .meta { background: #fafbfc; padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .email .meta div { margin: 2px 0; } .email .meta span { color: var(--muted); display: inline-block; width: 64px; }
+  .email .body { padding: 22px 26px; }
+  .email .body p { margin: 0 0 14px; }
+  .email .cta { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; margin: 4px 0 16px; }
+  .email .foot { color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .email .foot a, .email .body a.link { color: var(--blue); }
+  .empty-note { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .proto-note { margin-top: 18px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">Medallia</div>
+  <nav class="crumbs" aria-label="Breadcrumb">Home<span class="sep">&gt;</span>Action Plans<span class="sep">&gt;</span><b>My Team's Plans</b></nav>
+  <div class="user"><span id="userName"></span><div class="avatar" id="userAvatar"></div></div>
+</header>
+
+<main>
+  <h1>My Team's Action Plans</h1>
+  <p class="sub">Showing the plans that most need attention, sorted by staleness.</p>
+
+  <section class="stats" aria-label="Portfolio summary">
+    <div class="stat"><div class="label">Total Plans</div><div class="value">47</div></div>
+    <div class="stat warn"><div class="label">Stale (30+ days)</div><div class="value">23<small>49%</small></div></div>
+    <div class="stat crit"><div class="label">Critical (90+ days)</div><div class="value">11<small>23%</small></div></div>
+    <div class="stat crit"><div class="label">No Tasks</div><div class="value">28<small>60%</small></div></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" id="tab-plans" aria-selected="true" data-panel="plans">Action Plans</button>
+    <button class="tab" role="tab" id="tab-preview" aria-selected="false" data-panel="preview">Notification Preview<span class="count" id="nudgeCount" hidden>0</span></button>
+  </div>
+
+  <!-- Plans -->
+  <section class="panel active" id="panel-plans">
+    <div class="card">
+      <div class="card-head"><h2>Plans needing attention</h2><span class="hint">Top 10 of 47 plans</span></div>
+      <table>
+        <thead><tr>
+          <th style="width:27%">Plan name</th><th>Owner</th><th>Status</th><th>Tasks</th><th>Last updated</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="proto-note">Prototype: all data is fictional and nothing is sent or saved. Reloading resets the page.</p>
+  </section>
+
+  <!-- Preview -->
+  <section class="panel" id="panel-preview">
+    <div class="preview-bar">
+      <label for="previewPlan" class="hint">Preview nudge for:</label>
+      <select id="previewPlan"></select>
+    </div>
+    <div class="preview-grid">
+      <div>
+        <div class="section-label">In-app notification (recipient)</div>
+        <div class="notif" id="notif"></div>
+        <p class="empty-note">Sent to both the plan owner and the plan creator.</p>
+      </div>
+      <div>
+        <div class="section-label">Email (recipient)</div>
+        <div class="email" id="email"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Send a nudge?</h3>
+    <p id="modalText"></p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="sendBtn">Send Nudge</button>
+    </div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+  const CURRENT_USER = "Jordan Ellis";
+  const DAY = 86400000;
+  const now = new Date();
+
+  // daysAgo drives last-updated date, badge and sort order
+  const plans = [
+    { id:1, name:"Improve NPS for Premium Tier", owner:"Priya Raman", status:"Not Started", done:0, total:0, daysAgo:168,
+      desc:"Raise NPS among Premium Tier customers by addressing the top three detractor themes from the last two survey waves." },
+    { id:2, name:"Address Q3 Engagement Survey Gaps", owner:"Marcus Holloway", status:"In Progress", done:2, total:5, daysAgo:134,
+      desc:"Close the lowest-scoring Q3 engagement items: career growth, recognition and workload." },
+    { id:3, name:"Reduce First Response Time", owner:"Elena Vasquez", status:"In Progress", done:3, total:8, daysAgo:102,
+      desc:"Bring median first response time on support tickets under four hours through routing and staffing changes." },
+    { id:4, name:"Close the Loop on Detractor Feedback", owner:"Tom Okafor", status:"Not Started", done:0, total:0, daysAgo:91,
+      desc:"Follow up with every detractor respondent within five business days and log the outcome." },
+    { id:5, name:"Onboarding Experience Redesign", owner:"Hannah Lindqvist", status:"In Progress", done:1, total:6, daysAgo:74,
+      desc:"Simplify the first 30 days for new hires based on new-hire pulse survey comments." },
+    { id:6, name:"Improve Contact Center CSAT", owner:"Devon Brooks", status:"In Progress", done:4, total:9, daysAgo:52,
+      desc:"Lift contact center CSAT by two points by improving agent coaching and call resolution." },
+    { id:7, name:"Frontline Manager Coaching Program", owner:"Aisha Rahman", status:"Not Started", done:0, total:0, daysAgo:38,
+      desc:"Launch a coaching program for frontline managers in the lowest-scoring regions." },
+    { id:8, name:"Reduce Checkout Abandonment", owner:"Luis Ortega", status:"Not Started", done:0, total:4, daysAgo:33,
+      desc:"Reduce abandonment at the payment step by fixing the issues customers cite in post-purchase surveys." },
+    { id:9, name:"Return-to-Office Pulse Follow-up", owner:"Grace Nakamura", status:"In Progress", done:5, total:7, daysAgo:11,
+      desc:"Act on pulse survey feedback about office scheduling and collaboration space." },
+    { id:10, name:"Store Cleanliness Score Recovery", owner:"Samuel Peters", status:"Complete", done:6, total:6, daysAgo:4,
+      desc:"Restore store cleanliness scores to target at the 12 lowest-rated locations." }
+  ].sort((a, b) => b.daysAgo - a.daysAgo);
+
+  const nudges = {};        // planId -> Date
+  let lastNudged = null;    // planId
+  let pending = null;       // plan awaiting confirmation
+
+  const $ = id => document.getElementById(id);
+  const fmtDate = d => d.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+  const fmtDateTime = d => d.toLocaleString("en-US", { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit" });
+  const dateOf = p => new Date(now.getTime() - p.daysAgo * DAY);
+  const agoText = n => n < 14 ? n + " days ago" : n < 60 ? Math.round(n/7) + " weeks ago" : Math.round(n/30) + " months ago";
+
+  function badge(p) {
+    if (p.daysAgo >= 90) return ["red", "Critical · 90+ days"];
+    if (p.total === 0)   return ["red", "No tasks"];
+    if (p.daysAgo >= 30) return ["yellow", "Stale · 30+ days"];
+    return ["ok", "Current"];
+  }
+  const statusClass = s => s === "Complete" ? "st-c" : s === "In Progress" ? "st-ip" : "st-ns";
+
+  function renderRows() {
+    $("rows").innerHTML = plans.map(p => {
+      const [cls, label] = badge(p);
+      // a plan can be stale AND have no tasks; show both warnings
+      const extra = (p.total === 0 && p.daysAgo >= 90) ? '<br><span class="badge red">No tasks</span>' : '';
+      const sent = nudges[p.id];
+      const btn = sent
+        ? `<button class="btn" disabled>Nudged ✓<span class="nudged-ts">Nudged just now</span></button>`
+        : `<button class="btn btn-outline" data-nudge="${p.id}" aria-label="Nudge ${p.owner} about ${p.name}">Nudge</button>`;
+      return `<tr>
+        <td class="plan-name">${p.name}</td>
+        <td>${p.owner}</td>
+        <td><span class="status ${statusClass(p.status)}">${p.status}</span></td>
+        <td class="${p.total === 0 ? "tasks-empty" : ""}">${p.done} of ${p.total}</td>
+        <td class="updated">${fmtDate(dateOf(p))} <span class="ago">· ${agoText(p.daysAgo)}</span><br>
+          <span class="badge ${cls}">${label}</span>${extra}</td>
+        <td class="nudge-cell">${btn}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  // --- modal ---
+  function openModal(p) {
+    pending = p;
+    $("modalText").textContent =
+      `Send a nudge to ${p.owner} about '${p.name}'? They'll receive an in-app notification and email reminder to provide an update.`;
+    $("overlay").classList.add("open");
+    $("sendBtn").focus();
+  }
+  function closeModal() { $("overlay").classList.remove("open"); pending = null; }
+
+  function toast(msg, withLink) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = `<span class="check">✓</span><span>${msg}</span>` + (withLink ? `<a>View preview</a>` : "");
+    if (withLink) t.querySelector("a").onclick = () => { showTab("preview"); t.remove(); };
+    $("toasts").appendChild(t);
+    setTimeout(() => t.remove(), 5000);
+  }
+
+  function sendNudge() {
+    const p = pending;
+    nudges[p.id] = new Date();
+    lastNudged = p.id;
+    closeModal();
+    renderRows();
+    updateCount();
+    $("previewPlan").value = p.id;
+    renderPreview();
+    toast(`Nudge sent to ${p.owner}`, true);
+  }
+
+  function updateCount() {
+    const n = Object.keys(nudges).length;
+    $("nudgeCount").hidden = n === 0;
+    $("nudgeCount").textContent = n;
+  }
+
+  // --- preview ---
+  function renderPreview() {
+    const p = plans.find(x => x.id === +$("previewPlan").value);
+    const when = nudges[p.id] || new Date();
+    const body = `${p.name} has been nudged by ${CURRENT_USER}, please provide them an update. Description of plan/task: ${p.desc}`;
+    $("notif").innerHTML = `
+      <div class="n-title"><span>Action plan/task reminder</span><span class="n-time">${nudges[p.id] ? "Just now" : "Preview"}</span></div>
+      <div class="n-body">${body}</div>`;
+    $("email").innerHTML = `
+      <div class="meta">
+        <div><span>To:</span>${p.owner}</div>
+        <div><span>From:</span>Medallia Notifications</div>
+        <div><span>Subject:</span><b>Action plan/task reminder</b></div>
+      </div>
+      <div class="body">
+        <p>Hi ${p.owner},</p>
+        <p>${p.name} has been nudged by ${CURRENT_USER}, please provide them an update. Description of plan/task: ${p.desc}</p>
+        <p>Date: ${fmtDateTime(when)}</p>
+        <a class="cta" href="#" onclick="return false">Click here to see the Action Plan</a>
+        <div class="foot">If you no longer want to receive these notifications, please <a href="#" onclick="return false">unsubscribe here</a>.</div>
+      </div>`;
+  }
+
+  // --- tabs ---
+  function showTab(name) {
+    document.querySelectorAll(".tab").forEach(t => {
+      const on = t.dataset.panel === name;
+      t.classList.toggle("active", on); t.setAttribute("aria-selected", on);
+    });
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+    if (name === "preview") renderPreview();
+  }
+
+  // --- wire up ---
+  $("userName").textContent = CURRENT_USER;
+  $("userAvatar").textContent = CURRENT_USER.split(" ").map(w => w[0]).join("");
+  $("previewPlan").innerHTML = plans.map(p => `<option value="${p.id}">${p.name} (${p.owner})</option>`).join("");
+  $("previewPlan").onchange = renderPreview;
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => showTab(t.dataset.panel));
+  $("rows").addEventListener("click", e => {
+    const b = e.target.closest("[data-nudge]");
+    if (b) openModal(plans.find(p => p.id === +b.dataset.nudge));
+  });
+  $("cancelBtn").onclick = closeModal;
+  $("sendBtn").onclick = sendNudge;
+  $("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  renderRows();
+  renderPreview();
+</script>
+</body>
+</html>
