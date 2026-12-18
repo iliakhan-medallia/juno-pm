@@ -14,6 +14,8 @@ _____
 
 A manager reviewing "My Team's Action Plans" spots a stale plan and nudges its owner in three steps: the staleness badge flags the plan, the Nudge button opens a confirmation modal, and sending it shows a toast and a "Nudged ✓" state. The Notification Preview tab then shows the in-app notification and email the owner would receive.
 
+The prototype is the feature candidate that Juno evaluates, not Juno itself. Juno's feature evaluation of it, first on its own and then with the added company context, is described in `03-harness-prd/prd.md`.
+
 This tests whether a manual, one-click nudge is a clear and low-friction way to prompt a silent owner for an update. It does not test whether owners respond to nudges. The prototype cannot show that.
 
 _____
